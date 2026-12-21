@@ -1,4 +1,4 @@
-# AGENTS.md (backend)
+# AGENTS.md (YuGiOhBE)
 
 답변 · 보고는 한국어로.
 

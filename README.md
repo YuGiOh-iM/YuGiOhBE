@@ -1,4 +1,4 @@
-# backend — 유희왕 팀 (BE)
+# YuGiOhBE — 유희왕 팀 (BE)
 
 iM Digital Banker Academy 팀 프로젝트 (2026-12-21 ~ 2027-01-04).
 데이터: 신용카드 사용 내역 + 상권분석 데이터. 주제는 정해지면 적는다.
