@@ -5,6 +5,8 @@ iM Digital Banker Academy 유희왕 팀 프로젝트이며 기간은 2026-12-21 
 
 이 저장소는 **AI가 미리 계산한 결과를 저장하고 API로 제공하는 서버**를 맡습니다. 서버에서 모델을 돌리지 않습니다.
 
+**배포 주소**: https://yugiohbe.vercel.app/docs (Swagger) · 화면은 https://yugiohfe.vercel.app
+
 > 상태 (2026-12-22): 기초 세팅. 예시 데이터로 API 4개와 Swagger가 돌아갑니다. 실제 분석 결과는 아직 없습니다.
 
 ## 실행
