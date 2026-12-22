@@ -1,0 +1,23 @@
+[
+  {
+    "type": "주말 단발형",
+    "count": 2,
+    "lift_pct": 0.04,
+    "lift_low": -0.02,
+    "lift_high": 0.1
+  },
+  {
+    "type": "연휴·주간형",
+    "count": 1,
+    "lift_pct": 0.05,
+    "lift_low": -0.04,
+    "lift_high": 0.14
+  },
+  {
+    "type": "전체",
+    "count": 3,
+    "lift_pct": 0.043,
+    "lift_low": -0.01,
+    "lift_high": 0.1
+  }
+]

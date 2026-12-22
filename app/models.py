@@ -1,0 +1,105 @@
+"""DB 표. AI 결과 JSON을 그대로 옮긴 것이라 언제든 다시 적재할 수 있다."""
+
+import datetime as dt
+
+from sqlalchemy import JSON, BigInteger, ForeignKey
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Festival(Base):
+    __tablename__ = "festival"
+
+    event_id: Mapped[str] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    city: Mapped[str] = mapped_column(index=True)
+    year: Mapped[int] = mapped_column(index=True)
+    start: Mapped[dt.date]
+    end: Mapped[dt.date]
+    days: Mapped[int]
+    type: Mapped[str]
+    main_dong_name: Mapped[str | None]
+    lat: Mapped[float | None]
+    lon: Mapped[float | None]
+    holiday_overlap: Mapped[list[str]] = mapped_column(JSON)
+    long_event_overlap: Mapped[list[str]] = mapped_column(JSON)
+    budget_mwon: Mapped[float | None]
+    status: Mapped[str | None]
+    status_reason: Mapped[str | None]
+    data_start: Mapped[dt.date]
+    data_end: Mapped[dt.date]
+
+    results: Mapped[list["Result"]] = relationship(order_by="Result.id")
+    daily: Mapped[list["Daily"]] = relationship(order_by="Daily.date")
+    composition: Mapped[list["Composition"]] = relationship(order_by="Composition.id")
+    nearby: Mapped[list["Nearby"]] = relationship(order_by="Nearby.id")
+    overlaps: Mapped[list["Overlap"]] = relationship(order_by="Overlap.id")
+
+
+class Result(Base):
+    __tablename__ = "result"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_id: Mapped[str] = mapped_column(ForeignKey("festival.event_id"), index=True)
+    category: Mapped[str]
+    status: Mapped[str]
+    naive_pct: Mapped[float]
+    lift_pct: Mapped[float]
+    lift_low: Mapped[float]
+    lift_high: Mapped[float]
+    lift_won: Mapped[int] = mapped_column(BigInteger)
+    p_value: Mapped[float | None]
+
+
+class Daily(Base):
+    __tablename__ = "daily"
+
+    event_id: Mapped[str] = mapped_column(ForeignKey("festival.event_id"), primary_key=True)
+    date: Mapped[dt.date] = mapped_column(primary_key=True)
+    actual: Mapped[int] = mapped_column(BigInteger)
+    predicted: Mapped[int] = mapped_column(BigInteger)
+    low: Mapped[int] = mapped_column(BigInteger)
+    high: Mapped[int] = mapped_column(BigInteger)
+
+
+class Composition(Base):
+    __tablename__ = "composition"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_id: Mapped[str] = mapped_column(ForeignKey("festival.event_id"), index=True)
+    kind: Mapped[str]
+    label: Mapped[str]
+    before: Mapped[float]
+    during: Mapped[float]
+
+
+class Nearby(Base):
+    __tablename__ = "nearby"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_id: Mapped[str] = mapped_column(ForeignKey("festival.event_id"), index=True)
+    dong_name: Mapped[str]
+    change_pct: Mapped[float]
+    change_won: Mapped[int] = mapped_column(BigInteger)
+
+
+class Overlap(Base):
+    __tablename__ = "overlap"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_id: Mapped[str] = mapped_column(ForeignKey("festival.event_id"), index=True)
+    kind: Mapped[str]
+    start: Mapped[dt.date | None]
+    end: Mapped[dt.date | None]
+    note: Mapped[str]
+    source_url: Mapped[str | None]
+
+
+class Summary(Base):
+    __tablename__ = "summary"
+
+    model_version: Mapped[str] = mapped_column(primary_key=True)
+    body: Mapped[dict] = mapped_column(JSON)
