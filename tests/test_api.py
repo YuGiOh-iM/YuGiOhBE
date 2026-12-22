@@ -1,0 +1,146 @@
+import json
+import os
+import shutil
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from app.db import get_session, make_engine
+from app.main import app
+from app.models import Base
+from scripts.load_results import load
+
+SAMPLE = Path(__file__).parent.parent / "sample"
+AUTUMN = "수원-예시가을축제-2025"
+
+
+def new_engine():
+    # TEST_DATABASE_URL을 주면 같은 테스트를 PostgreSQL에서 돌린다. 그 DB의 표는 지워진다.
+    if url := os.getenv("TEST_DATABASE_URL"):
+        return make_engine(url)
+    return create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
+
+
+@pytest.fixture
+def engine():
+    engine = new_engine()
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def empty_client(engine):
+    def session():
+        with Session(engine) as s:
+            yield s
+
+    app.dependency_overrides[get_session] = session
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def client(empty_client, engine):
+    load(SAMPLE, engine)
+    return empty_client
+
+
+def ids(response):
+    assert response.status_code == 200, response.text
+    return {item["event_id"] for item in response.json()["items"]}
+
+
+def test_summary(client):
+    body = client.get("/api/summary").json()
+    assert body["model_version"] == "sample-0"
+    assert body["featured_event_id"] == AUTUMN
+    assert [t["type"] for t in body["types"]] == ["주말 단발형", "연휴·주간형", "전체"]
+
+
+def test_not_loaded_is_503(empty_client):
+    for path in ("/api/summary", "/api/festivals", "/api/similar-festivals"):
+        assert empty_client.get(path).status_code == 503
+
+
+def test_list_filters(client):
+    assert len(ids(client.get("/api/festivals"))) == 6
+    assert ids(client.get("/api/festivals", params={"city": "수원", "type": "주말 단발형"})) == {AUTUMN}
+    assert ids(client.get("/api/festivals", params={"year": 2023})) == {"화성-예시바다축제-2023"}
+    assert ids(client.get("/api/festivals", params={"status": "공개"})) == {AUTUMN}
+    assert client.get("/api/festivals", params={"status": "없는상태"}).status_code == 422
+
+
+def test_category_uses_its_own_result_and_status(client):
+    items = client.get("/api/festivals", params={"category": "음식"}).json()["items"]
+    by_id = {i["event_id"]: i for i in items}
+    assert by_id["안산-예시음식축제-2024"]["status"] == "공개"
+    assert by_id["안산-예시음식축제-2024"]["lift_pct"] == 0.15
+    # 음식 결과가 없는 축제에 전체 판정이 붙지 않는다.
+    assert by_id["화성-예시바다축제-2023"]["status"] is None
+    assert by_id["화성-예시바다축제-2023"]["lift_pct"] is None
+    assert by_id["수원-예시빛축제-2025"]["status"] == "장기"
+
+
+def test_unknown_values_stay_null(client):
+    festival = client.get("/api/festivals/용인-예시새축제-2025").json()["festival"]
+    for key in ("status", "budget_mwon", "lift_pct", "lift_per_100m_won", "lat", "main_dong_name"):
+        assert festival[key] is None
+
+
+def test_detail(client):
+    body = client.get(f"/api/festivals/{AUTUMN}").json()
+    # 순증 3억 원, 결산 20억 원이면 1억 원당 1,500만 원
+    assert body["festival"]["lift_per_100m_won"] == 15_000_000
+    assert [r["category"] for r in body["results"]] == ["전체", "음식", "소매"]
+    assert len(body["daily"]) == 17
+    assert body["nearby"] and body["overlaps"] and body["composition"]
+    assert client.get("/api/festivals/없는축제").status_code == 404
+
+
+def test_similar(client):
+    everything = client.get("/api/similar-festivals").json()
+    assert everything["count"] == 5  # 장기 제외
+    assert everything["analyzed_count"] == 3
+    assert (everything["lift_min"], everything["lift_max"]) == (-0.02, 0.1)
+    assert everything["budget_median_mwon"] == 1500
+
+    get = lambda **params: ids(client.get("/api/similar-festivals", params=params))  # noqa: E731
+    assert get(length="week") == {"안산-예시음식축제-2024"}
+    assert get(season="summer") == {"화성-예시바다축제-2023"}
+    assert get(place="eupmyeon") == {"화성-예시바다축제-2023"}
+    assert get(holiday=True) == {"안산-예시음식축제-2024"}
+
+    none = client.get("/api/similar-festivals", params={"season": "winter"}).json()
+    assert none["count"] == 0
+    assert none["lift_min"] is None and none["budget_median_mwon"] is None
+
+
+@pytest.mark.parametrize("broken", ["unknown_field", "missing_detail"])
+def test_bad_files_keep_old_results(client, engine, tmp_path, broken):
+    folder = tmp_path / "results"
+    shutil.copytree(SAMPLE, folder)
+    if broken == "unknown_field":
+        path = folder / "summary.json"
+        path.write_text(json.dumps(json.loads(path.read_text("utf-8")) | {"new_field": 1}), "utf-8")
+    else:
+        (folder / f"festival_{AUTUMN}.json").unlink()
+    with pytest.raises(ValueError):
+        load(folder, engine)
+    assert len(ids(client.get("/api/festivals"))) == 6
+
+
+def test_swagger(client):
+    assert client.get("/docs").status_code == 200
+    paths = client.get("/openapi.json").json()["paths"]
+    assert set(paths) == {
+        "/api/summary",
+        "/api/festivals",
+        "/api/festivals/{event_id}",
+        "/api/similar-festivals",
+    }

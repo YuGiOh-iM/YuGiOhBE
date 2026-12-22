@@ -34,3 +34,8 @@ target/
 
 # Node
 node_modules/
+
+# 로컬 DB
+local.db
+.pytest_cache/
+.ruff_cache/
