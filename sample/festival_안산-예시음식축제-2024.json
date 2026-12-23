@@ -207,13 +207,17 @@
       "during": 0.48
     }
   ],
-  "nearby": [
-    {
-      "dong_name": "예시옆동",
-      "change_pct": -0.01,
-      "change_won": -5000000
-    }
-  ],
+  "nearby": {
+    "change_pct": -0.03,
+    "change_low": -0.05,
+    "change_high": -0.01,
+    "change_won": -15000000,
+    "verdict": "줄었다",
+    "combined_pct": 0.01,
+    "combined_low": -0.02,
+    "combined_high": 0.04,
+    "combined_won": 135000000
+  },
   "overlaps": [
     {
       "kind": "지역화폐 혜택",

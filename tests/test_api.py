@@ -60,6 +60,8 @@ def test_summary(client):
     body = client.get("/api/summary").json()
     assert body["model_version"] == "sample-0"
     assert body["featured_event_id"] == AUTUMN
+    assert body["headline"] == "전후 비교는 효과를 부풀립니다"
+    assert (body["placebo_low"], body["placebo_median"], body["placebo_high"]) == (-0.12, 0.04, 0.21)
     assert [t["type"] for t in body["types"]] == ["주말 단발형", "연휴·주간형", "전체"]
 
 
@@ -99,7 +101,13 @@ def test_detail(client):
     assert body["festival"]["lift_per_100m_won"] == 15_000_000
     assert [r["category"] for r in body["results"]] == ["전체", "음식", "소매"]
     assert len(body["daily"]) == 17
-    assert body["nearby"] and body["overlaps"] and body["composition"]
+    assert body["overlaps"] and body["composition"]
+    assert body["nearby"]["verdict"] == "구분 안 됨"
+    # 개최 동 순증 3억 원과 인접 동 −500만 원을 합친 값
+    assert body["nearby"]["combined_won"] == 295_000_000
+    # 인접 동을 계산하지 못한 축제와 분석 전 축제는 null
+    for event_id in ("화성-예시바다축제-2023", "용인-예시새축제-2025"):
+        assert client.get(f"/api/festivals/{event_id}").json()["nearby"] is None
     assert client.get("/api/festivals/없는축제").status_code == 404
 
 

@@ -28,6 +28,12 @@ class CompositionKind(StrEnum):
     sex = "성별"
 
 
+class NearbyVerdict(StrEnum):
+    up = "늘었다"
+    down = "줄었다"
+    unclear = "구분 안 됨"
+
+
 class Length(StrEnum):
     short = "short"
     week = "week"
@@ -85,10 +91,20 @@ class CompositionItem(Schema):
     during: float = Field(description="축제 기간의 구성비. 전후 차이이며 축제 효과 추정치가 아니다")
 
 
-class NearbyItem(Schema):
-    dong_name: str
-    change_pct: float = Field(description="인접 동의 매출 변화율")
-    change_won: int = Field(description="인접 동의 매출 변화액(원)")
+class Nearby(Schema):
+    """같은 시 인접 동을 모두 합친 매출의 변화. 축제가 없었을 때의 예측과 비교한 값이다."""
+
+    change_pct: float = Field(description="인접 동 합계의 변화율")
+    change_low: float = Field(description="변화율 90% 구간의 아래쪽")
+    change_high: float = Field(description="변화율 90% 구간의 위쪽")
+    change_won: int = Field(description="인접 동 합계의 변화액(원)")
+    verdict: NearbyVerdict = Field(
+        description="인접 동 합계의 판정. `구분 안 됨`은 이동이 없다는 뜻이 아니다"
+    )
+    combined_pct: float = Field(description="개최 동과 인접 동을 합친 순증률")
+    combined_low: float = Field(description="합친 순증률 90% 구간의 아래쪽")
+    combined_high: float = Field(description="합친 순증률 90% 구간의 위쪽")
+    combined_won: int = Field(description="개최 동과 인접 동을 합친 순증액(원)")
 
 
 class OverlapItem(Schema):
@@ -151,11 +167,25 @@ class FestivalItem(FestivalInfo):
 class SummaryBody(Meta):
     """summary.json의 내용."""
 
-    inflation_median: float | None = Field(description="전후 비교가 부풀린 폭의 중앙값. 화면에서는 %p")
+    headline: str | None = Field(
+        description="전후 비교 결과를 한 문장으로 쓴 첫 화면 문구. 분석에서 정한 그대로 보여 준다",
+        examples=["전후 비교는 축제마다 다른 방향으로 빗나갑니다"],
+    )
+    inflation_median: float | None = Field(
+        description="전후 비교에서 모델이 추정한 효과를 뺀 값의 중앙값. 화면에서는 %p. "
+        "양수면 전후 비교가 효과를 크게, 음수면 작게 본 것이다"
+    )
     inflation_min: float | None
     inflation_max: float | None
+    placebo_median: float | None = Field(
+        description="축제가 없던 동(가짜 축제)에서 전후 비교가 빗나간 폭의 중앙값. 화면에서는 %p"
+    )
+    placebo_low: float | None = Field(description="빗나간 폭 90% 범위의 아래쪽")
+    placebo_high: float | None = Field(description="빗나간 폭 90% 범위의 위쪽")
     status_counts: dict[Status, int]
-    expected_false_positive: float = Field(description="예상 오탐 건수. 분석 축제 수 × 0.05")
+    expected_false_positive: float = Field(
+        description="효과가 없어도 우연히 증가나 감소로 판정될 수 있는 최대 건수. 분석 축제 수 × 0.10"
+    )
     featured_event_id: str | None = Field(description="첫 화면에 보여 줄 대표 축제")
 
 
@@ -173,7 +203,7 @@ class FestivalDetailBody(Schema):
     results: list[ResultItem] = Field(description="업종별 결과. `전체`를 포함한다")
     daily: list[DailyItem] = Field(description="전체 업종의 날짜별 매출")
     composition: list[CompositionItem]
-    nearby: list[NearbyItem]
+    nearby: Nearby | None = Field(description="인접 동 합계. 계산하지 못한 축제는 null")
     overlaps: list[OverlapItem]
 
 
