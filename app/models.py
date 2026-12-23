@@ -2,7 +2,7 @@
 
 import datetime as dt
 
-from sqlalchemy import JSON, BigInteger, ForeignKey
+from sqlalchemy import JSON, ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -50,7 +50,6 @@ class Result(Base):
     lift_pct: Mapped[float]
     lift_low: Mapped[float]
     lift_high: Mapped[float]
-    lift_won: Mapped[int] = mapped_column(BigInteger)
     p_value: Mapped[float | None]
 
 
@@ -59,10 +58,10 @@ class Daily(Base):
 
     event_id: Mapped[str] = mapped_column(ForeignKey("festival.event_id"), primary_key=True)
     date: Mapped[dt.date] = mapped_column(primary_key=True)
-    actual: Mapped[int] = mapped_column(BigInteger)
-    predicted: Mapped[int] = mapped_column(BigInteger)
-    low: Mapped[int] = mapped_column(BigInteger)
-    high: Mapped[int] = mapped_column(BigInteger)
+    actual: Mapped[float]
+    predicted: Mapped[float]
+    low: Mapped[float]
+    high: Mapped[float]
 
 
 class Composition(Base):
@@ -83,12 +82,10 @@ class Nearby(Base):
     change_pct: Mapped[float]
     change_low: Mapped[float]
     change_high: Mapped[float]
-    change_won: Mapped[int] = mapped_column(BigInteger)
     verdict: Mapped[str]
     combined_pct: Mapped[float]
     combined_low: Mapped[float]
     combined_high: Mapped[float]
-    combined_won: Mapped[int] = mapped_column(BigInteger)
 
 
 class Overlap(Base):

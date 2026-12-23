@@ -2,6 +2,7 @@
 
 import datetime as dt
 from enum import StrEnum
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -72,16 +73,21 @@ class ResultItem(Schema):
     lift_pct: float = Field(description="축제가 없었을 때와 비교한 순증률 추정")
     lift_low: float = Field(description="순증률 90% 구간의 아래쪽")
     lift_high: float = Field(description="순증률 90% 구간의 위쪽")
-    lift_won: int = Field(description="순증액 추정(원)")
     p_value: float | None = Field(description="공간 위약 검증 p값")
 
 
+# 매출액(원)을 비율 자리에 잘못 넣으면 적재할 때 막는다. 사이트가 로그인 없이 열리기 때문이다.
+Ratio = Annotated[float, Field(le=100)]
+
+
 class DailyItem(Schema):
+    """매출액 대신 비율로 쓴 날짜별 매출. 이 축제에 넣은 모든 날짜의 `predicted` 평균이 1.0이다."""
+
     date: dt.date
-    actual: int = Field(description="실제 매출(원)")
-    predicted: int = Field(description="축제가 없었을 때의 예측 매출(원)")
-    low: int = Field(description="예측 90% 범위의 아래쪽(원)")
-    high: int = Field(description="예측 90% 범위의 위쪽(원)")
+    actual: Ratio = Field(description="실제 매출. 1.2 = 예측 평균의 120%")
+    predicted: Ratio = Field(description="축제가 없었을 때의 예측 매출")
+    low: Ratio = Field(description="예측 90% 범위의 아래쪽")
+    high: Ratio = Field(description="예측 90% 범위의 위쪽")
 
 
 class CompositionItem(Schema):
@@ -97,14 +103,12 @@ class Nearby(Schema):
     change_pct: float = Field(description="인접 동 합계의 변화율")
     change_low: float = Field(description="변화율 90% 구간의 아래쪽")
     change_high: float = Field(description="변화율 90% 구간의 위쪽")
-    change_won: int = Field(description="인접 동 합계의 변화액(원)")
     verdict: NearbyVerdict = Field(
         description="인접 동 합계의 판정. `구분 안 됨`은 이동이 없다는 뜻이 아니다"
     )
     combined_pct: float = Field(description="개최 동과 인접 동을 합친 순증률")
     combined_low: float = Field(description="합친 순증률 90% 구간의 아래쪽")
     combined_high: float = Field(description="합친 순증률 90% 구간의 위쪽")
-    combined_won: int = Field(description="개최 동과 인접 동을 합친 순증액(원)")
 
 
 class OverlapItem(Schema):
@@ -156,9 +160,6 @@ class FestivalItem(FestivalInfo):
     lift_pct: float | None
     lift_low: float | None
     lift_high: float | None
-    lift_per_100m_won: int | None = Field(
-        description="예산 1억 원당 순증액(원). 항상 전체 업종 기준이고, 예산이나 결과가 없으면 null"
-    )
 
 
 # ---- 응답 ----
@@ -201,7 +202,7 @@ class FestivalDetailBody(Schema):
     """festival_<event_id>.json에서 기본 정보를 뺀 내용."""
 
     results: list[ResultItem] = Field(description="업종별 결과. `전체`를 포함한다")
-    daily: list[DailyItem] = Field(description="전체 업종의 날짜별 매출")
+    daily: list[DailyItem] = Field(description="전체 업종의 날짜별 매출 비율")
     composition: list[CompositionItem]
     nearby: Nearby | None = Field(description="인접 동 합계. 계산하지 못한 축제는 null")
     overlaps: list[OverlapItem]
