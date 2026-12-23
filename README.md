@@ -23,7 +23,7 @@ uv run uvicorn app.main:app --reload
 - 테스트: `uv run pytest` · 코드 검사: `uv run ruff check .`
 - `DATABASE_URL`이 없으면 이 폴더의 `local.db`(SQLite)를 씁니다. Neon을 쓰려면 환경 변수로 연결 문자열을 넣습니다. `.env`에 적었다면 `uv run --env-file .env ...`로 실행합니다.
 - `load_results`는 연결된 DB의 **기존 결과를 지우고** 새로 넣습니다. `sample/`의 축제와 숫자는 모두 지어낸 값입니다.
-- 실제 결과 JSON은 이 저장소에 올리지 않고 `data/`(커밋 제외)에 두고 넣습니다.
+- 실제 결과 JSON은 이 저장소에 올리지 않습니다. 넣는 방법은 아래 「실제 결과를 배포 DB에 넣기」에 있습니다.
 
 | 위치 | 하는 일 |
 |---|---|
@@ -31,6 +31,26 @@ uv run uvicorn app.main:app --reload
 | `app/schemas.py` | 응답과 결과 JSON의 형식. Swagger가 여기서 만들어진다 |
 | `app/models.py` | DB 표 |
 | `scripts/load_results.py` | 결과 JSON을 검사하고 DB에 넣기 |
+
+## 실제 결과를 배포 DB에 넣기
+
+내 컴퓨터에서 Neon에 바로 넣습니다. 결과 파일도 연결 문자열도 저장소에 올라가지 않습니다.
+
+1. 결과 JSON을 이 폴더의 `data/`에 둡니다(커밋 제외).
+2. `.env.example`을 복사해 `.env`를 만들고, Neon 화면의 Connect에서 복사한 연결 문자열을 `DATABASE_URL=` 뒤에 붙입니다. 채팅이나 슬랙에 적지 않습니다.
+3. 파일부터 검사합니다. 틀린 파일과 필드를 알려 줍니다.
+
+   ```bash
+   uv run python -m scripts.load_results data --check
+   ```
+
+4. 넣습니다. 지금 든 결과를 보여 주고 한 번 묻습니다. `y`를 누르면 지우고 새로 넣습니다.
+
+   ```bash
+   uv run --env-file .env python -m scripts.load_results data
+   ```
+
+도중에 실패하면 기존 결과가 그대로 남습니다. 결과 형식을 바꾼 PR은 병합한 뒤 바로 다시 넣어야 API가 오류를 내지 않습니다.
 
 ## 제공할 API
 

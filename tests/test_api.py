@@ -12,7 +12,7 @@ from sqlalchemy.pool import StaticPool
 from app.db import get_session, make_engine
 from app.main import app
 from app.models import Base
-from scripts.load_results import load
+from scripts.load_results import current, load, main
 
 SAMPLE = Path(__file__).parent.parent / "sample"
 AUTUMN = "수원-예시가을축제-2025"
@@ -127,7 +127,7 @@ def test_similar(client):
     assert none["lift_min"] is None and none["budget_median_mwon"] is None
 
 
-@pytest.mark.parametrize("broken", ["unknown_field", "missing_detail", "won_in_daily"])
+@pytest.mark.parametrize("broken", ["unknown_field", "missing_detail", "won_in_daily", "not_normalized"])
 def test_bad_files_keep_old_results(client, engine, tmp_path, broken):
     folder = tmp_path / "results"
     shutil.copytree(SAMPLE, folder)
@@ -139,11 +139,60 @@ def test_bad_files_keep_old_results(client, engine, tmp_path, broken):
         body = json.loads(path.read_text("utf-8"))
         body["daily"][0]["actual"] = 1_010_000_000
         path.write_text(json.dumps(body), "utf-8")
+    elif broken == "not_normalized":
+        path = folder / f"festival_{AUTUMN}.json"
+        body = json.loads(path.read_text("utf-8"))
+        for day in body["daily"]:
+            day["predicted"] *= 10
+        path.write_text(json.dumps(body), "utf-8")
     else:
         (folder / f"festival_{AUTUMN}.json").unlink()
     with pytest.raises(ValueError):
         load(folder, engine)
     assert len(ids(client.get("/api/festivals"))) == 6
+
+
+def test_check_only_does_not_touch_db(monkeypatch, capsys):
+    monkeypatch.setattr("scripts.load_results.make_engine", lambda: pytest.fail("DB에 연결했다"))
+    main([str(SAMPLE), "--check"])
+    assert "축제 6건" in capsys.readouterr().out
+
+
+def test_broken_file_is_named(tmp_path):
+    folder = tmp_path / "results"
+    shutil.copytree(SAMPLE, folder)
+    (folder / "summary.json").write_text("{}", "utf-8")
+    with pytest.raises(SystemExit, match="summary.json"):
+        main([str(folder)])
+
+
+class Remote:
+    """배포 DB처럼 주소가 있는 연결. 나머지는 테스트 DB를 그대로 쓴다."""
+
+    class url:
+        host = "db.example"
+        database = "test"
+
+
+@pytest.mark.parametrize(("answer", "loaded"), [("n", False), ("", False), ("y", True)])
+def test_remote_db_asks_first(monkeypatch, answer, loaded):
+    calls = []
+    monkeypatch.setattr("scripts.load_results.make_engine", lambda: Remote)
+    monkeypatch.setattr("scripts.load_results.current", lambda engine: "sample-0, 축제 6건")
+    monkeypatch.setattr("scripts.load_results.load", lambda folder, engine: calls.append(folder))
+    monkeypatch.setattr("builtins.input", lambda _: answer)
+    if loaded:
+        main([str(SAMPLE)])
+    else:
+        with pytest.raises(SystemExit):
+            main([str(SAMPLE)])
+    assert bool(calls) is loaded
+
+
+def test_current(engine):
+    assert current(engine) == "없음"
+    load(SAMPLE, engine)
+    assert current(engine) == "sample-0, 축제 6건"
 
 
 def test_swagger(client):
