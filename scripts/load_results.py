@@ -72,7 +72,7 @@ def load(folder: Path, engine: Engine) -> int:
                     festival.results = [m.Result(**x.model_dump()) for x in detail.results]
                     festival.daily = [m.Daily(**x.model_dump()) for x in detail.daily]
                     festival.composition = [m.Composition(**x.model_dump()) for x in detail.composition]
-                    festival.nearby = [m.Nearby(**x.model_dump()) for x in detail.nearby]
+                    festival.nearby = m.Nearby(**detail.nearby.model_dump()) if detail.nearby else None
                     festival.overlaps = [m.Overlap(**x.model_dump()) for x in detail.overlaps]
                 session.add(festival)
             session.flush()

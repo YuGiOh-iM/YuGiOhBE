@@ -35,7 +35,7 @@ class Festival(Base):
     results: Mapped[list["Result"]] = relationship(order_by="Result.id")
     daily: Mapped[list["Daily"]] = relationship(order_by="Daily.date")
     composition: Mapped[list["Composition"]] = relationship(order_by="Composition.id")
-    nearby: Mapped[list["Nearby"]] = relationship(order_by="Nearby.id")
+    nearby: Mapped["Nearby | None"] = relationship()
     overlaps: Mapped[list["Overlap"]] = relationship(order_by="Overlap.id")
 
 
@@ -79,11 +79,16 @@ class Composition(Base):
 class Nearby(Base):
     __tablename__ = "nearby"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    event_id: Mapped[str] = mapped_column(ForeignKey("festival.event_id"), index=True)
-    dong_name: Mapped[str]
+    event_id: Mapped[str] = mapped_column(ForeignKey("festival.event_id"), primary_key=True)
     change_pct: Mapped[float]
+    change_low: Mapped[float]
+    change_high: Mapped[float]
     change_won: Mapped[int] = mapped_column(BigInteger)
+    verdict: Mapped[str]
+    combined_pct: Mapped[float]
+    combined_low: Mapped[float]
+    combined_high: Mapped[float]
+    combined_won: Mapped[int] = mapped_column(BigInteger)
 
 
 class Overlap(Base):

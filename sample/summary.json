@@ -2,15 +2,19 @@
   "model_version": "sample-0",
   "data_start": "2022-01-01",
   "data_end": "2025-10-31",
+  "headline": "전후 비교는 효과를 부풀립니다",
   "inflation_median": 0.27,
   "inflation_min": 0.25,
   "inflation_max": 0.3,
+  "placebo_median": 0.04,
+  "placebo_low": -0.12,
+  "placebo_high": 0.21,
   "status_counts": {
     "공개": 1,
     "효과 불분명": 2,
     "검증 부족": 1,
     "장기": 1
   },
-  "expected_false_positive": 0.15,
+  "expected_false_positive": 0.3,
   "featured_event_id": "수원-예시가을축제-2025"
 }

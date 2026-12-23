@@ -183,13 +183,7 @@
       "during": 0.48
     }
   ],
-  "nearby": [
-    {
-      "dong_name": "예시옆동",
-      "change_pct": -0.01,
-      "change_won": -5000000
-    }
-  ],
+  "nearby": null,
   "overlaps": [
     {
       "kind": "지역화폐 혜택",

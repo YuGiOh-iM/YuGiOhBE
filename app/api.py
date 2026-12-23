@@ -80,7 +80,7 @@ def festival_query():
 
 @router.get("/summary", tags=["요약"], summary="A-01 전체 요약")
 def get_summary(summary: SummaryDep) -> s.SummaryResponse:
-    """첫 화면(S-01)에 쓰는 부풀림 중앙값, 상태별 축제 수, 유형별 평균 효과입니다."""
+    """첫 화면(S-01)에 쓰는 전후 비교 문구와 차이, 가짜 축제 비교, 상태별 축제 수, 유형별 평균 효과입니다."""
     return s.SummaryResponse.model_validate(summary)
 
 
