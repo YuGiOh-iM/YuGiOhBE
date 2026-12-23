@@ -91,20 +91,18 @@ def test_category_uses_its_own_result_and_status(client):
 
 def test_unknown_values_stay_null(client):
     festival = client.get("/api/festivals/용인-예시새축제-2025").json()["festival"]
-    for key in ("status", "budget_mwon", "lift_pct", "lift_per_100m_won", "lat", "main_dong_name"):
+    for key in ("status", "budget_mwon", "lift_pct", "lat", "main_dong_name"):
         assert festival[key] is None
 
 
 def test_detail(client):
     body = client.get(f"/api/festivals/{AUTUMN}").json()
-    # 순증 3억 원, 결산 20억 원이면 1억 원당 1,500만 원
-    assert body["festival"]["lift_per_100m_won"] == 15_000_000
     assert [r["category"] for r in body["results"]] == ["전체", "음식", "소매"]
     assert len(body["daily"]) == 17
+    # 매출액이 아니라 예측 평균을 1로 둔 비율이다.
+    assert sum(d["predicted"] for d in body["daily"]) / 17 == pytest.approx(1, abs=0.001)
     assert body["overlaps"] and body["composition"]
     assert body["nearby"]["verdict"] == "구분 안 됨"
-    # 개최 동 순증 3억 원과 인접 동 −500만 원을 합친 값
-    assert body["nearby"]["combined_won"] == 295_000_000
     # 인접 동을 계산하지 못한 축제와 분석 전 축제는 null
     for event_id in ("화성-예시바다축제-2023", "용인-예시새축제-2025"):
         assert client.get(f"/api/festivals/{event_id}").json()["nearby"] is None
@@ -129,13 +127,18 @@ def test_similar(client):
     assert none["lift_min"] is None and none["budget_median_mwon"] is None
 
 
-@pytest.mark.parametrize("broken", ["unknown_field", "missing_detail"])
+@pytest.mark.parametrize("broken", ["unknown_field", "missing_detail", "won_in_daily"])
 def test_bad_files_keep_old_results(client, engine, tmp_path, broken):
     folder = tmp_path / "results"
     shutil.copytree(SAMPLE, folder)
     if broken == "unknown_field":
         path = folder / "summary.json"
         path.write_text(json.dumps(json.loads(path.read_text("utf-8")) | {"new_field": 1}), "utf-8")
+    elif broken == "won_in_daily":
+        path = folder / f"festival_{AUTUMN}.json"
+        body = json.loads(path.read_text("utf-8"))
+        body["daily"][0]["actual"] = 1_010_000_000
+        path.write_text(json.dumps(body), "utf-8")
     else:
         (folder / f"festival_{AUTUMN}.json").unlink()
     with pytest.raises(ValueError):

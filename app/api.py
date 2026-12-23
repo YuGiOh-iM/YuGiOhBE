@@ -56,17 +56,12 @@ def to_item(festival: Festival, category: str = s.ALL_CATEGORIES) -> s.FestivalI
     info = s.FestivalInfo.model_validate(festival).model_dump()
     info["status"] = status_for(festival, category)
     result = find_result(festival, category)
-    total = find_result(festival, s.ALL_CATEGORIES)
-    per_100m = (
-        round(total.lift_won / (festival.budget_mwon / 100)) if total and festival.budget_mwon else None
-    )
     return s.FestivalItem(
         **info,
         category=category,
         lift_pct=result.lift_pct if result else None,
         lift_low=result.lift_low if result else None,
         lift_high=result.lift_high if result else None,
-        lift_per_100m_won=per_100m,
     )
 
 

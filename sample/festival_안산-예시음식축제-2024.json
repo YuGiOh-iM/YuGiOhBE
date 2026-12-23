@@ -8,7 +8,6 @@
       "lift_pct": 0.05,
       "lift_low": -0.04,
       "lift_high": 0.14,
-      "lift_won": 150000000,
       "p_value": 0.2
     },
     {
@@ -18,143 +17,142 @@
       "lift_pct": 0.15,
       "lift_low": 0.04,
       "lift_high": 0.26,
-      "lift_won": 120000000,
       "p_value": 0.03
     }
   ],
   "daily": [
     {
       "date": "2024-04-27",
-      "actual": 1010000000,
-      "predicted": 1000000000,
-      "low": 930000000,
-      "high": 1070000000
+      "actual": 0.8884,
+      "predicted": 0.8796,
+      "low": 0.8181,
+      "high": 0.9412
     },
     {
       "date": "2024-04-28",
-      "actual": 1060500000,
-      "predicted": 1050000000,
-      "low": 976500000,
-      "high": 1123500000
+      "actual": 0.9328,
+      "predicted": 0.9236,
+      "low": 0.859,
+      "high": 0.9883
     },
     {
       "date": "2024-04-29",
-      "actual": 1111000000,
-      "predicted": 1100000000,
-      "low": 1023000000,
-      "high": 1177000000
+      "actual": 0.9773,
+      "predicted": 0.9676,
+      "low": 0.8999,
+      "high": 1.0353
     },
     {
       "date": "2024-04-30",
-      "actual": 1161500000,
-      "predicted": 1150000000,
-      "low": 1069500000,
-      "high": 1230500000
+      "actual": 1.0217,
+      "predicted": 1.0116,
+      "low": 0.9408,
+      "high": 1.0824
     },
     {
       "date": "2024-05-01",
-      "actual": 1212000000,
-      "predicted": 1200000000,
-      "low": 1116000000,
-      "high": 1284000000
+      "actual": 1.0661,
+      "predicted": 1.0556,
+      "low": 0.9817,
+      "high": 1.1294
     },
     {
       "date": "2024-05-02",
-      "actual": 1262500000,
-      "predicted": 1250000000,
-      "low": 1162500000,
-      "high": 1337500000
+      "actual": 1.1105,
+      "predicted": 1.0995,
+      "low": 1.0226,
+      "high": 1.1765
     },
     {
       "date": "2024-05-03",
-      "actual": 1313000000,
-      "predicted": 1300000000,
-      "low": 1209000000,
-      "high": 1391000000
+      "actual": 1.155,
+      "predicted": 1.1435,
+      "low": 1.0635,
+      "high": 1.2236
     },
     {
       "date": "2024-05-04",
-      "actual": 1050000000,
-      "predicted": 1000000000,
-      "low": 930000000,
-      "high": 1070000000
+      "actual": 0.9236,
+      "predicted": 0.8796,
+      "low": 0.8181,
+      "high": 0.9412
     },
     {
       "date": "2024-05-05",
-      "actual": 1102500000,
-      "predicted": 1050000000,
-      "low": 976500000,
-      "high": 1123500000
+      "actual": 0.9698,
+      "predicted": 0.9236,
+      "low": 0.859,
+      "high": 0.9883
     },
     {
       "date": "2024-05-06",
-      "actual": 1155000000,
-      "predicted": 1100000000,
-      "low": 1023000000,
-      "high": 1177000000
+      "actual": 1.016,
+      "predicted": 0.9676,
+      "low": 0.8999,
+      "high": 1.0353
     },
     {
       "date": "2024-05-07",
-      "actual": 1207500000,
-      "predicted": 1150000000,
-      "low": 1069500000,
-      "high": 1230500000
+      "actual": 1.0622,
+      "predicted": 1.0116,
+      "low": 0.9408,
+      "high": 1.0824
     },
     {
       "date": "2024-05-08",
-      "actual": 1260000000,
-      "predicted": 1200000000,
-      "low": 1116000000,
-      "high": 1284000000
+      "actual": 1.1083,
+      "predicted": 1.0556,
+      "low": 0.9817,
+      "high": 1.1294
     },
     {
       "date": "2024-05-09",
-      "actual": 1262500000,
-      "predicted": 1250000000,
-      "low": 1162500000,
-      "high": 1337500000
+      "actual": 1.1105,
+      "predicted": 1.0995,
+      "low": 1.0226,
+      "high": 1.1765
     },
     {
       "date": "2024-05-10",
-      "actual": 1313000000,
-      "predicted": 1300000000,
-      "low": 1209000000,
-      "high": 1391000000
+      "actual": 1.155,
+      "predicted": 1.1435,
+      "low": 1.0635,
+      "high": 1.2236
     },
     {
       "date": "2024-05-11",
-      "actual": 1010000000,
-      "predicted": 1000000000,
-      "low": 930000000,
-      "high": 1070000000
+      "actual": 0.8884,
+      "predicted": 0.8796,
+      "low": 0.8181,
+      "high": 0.9412
     },
     {
       "date": "2024-05-12",
-      "actual": 1060500000,
-      "predicted": 1050000000,
-      "low": 976500000,
-      "high": 1123500000
+      "actual": 0.9328,
+      "predicted": 0.9236,
+      "low": 0.859,
+      "high": 0.9883
     },
     {
       "date": "2024-05-13",
-      "actual": 1111000000,
-      "predicted": 1100000000,
-      "low": 1023000000,
-      "high": 1177000000
+      "actual": 0.9773,
+      "predicted": 0.9676,
+      "low": 0.8999,
+      "high": 1.0353
     },
     {
       "date": "2024-05-14",
-      "actual": 1161500000,
-      "predicted": 1150000000,
-      "low": 1069500000,
-      "high": 1230500000
+      "actual": 1.0217,
+      "predicted": 1.0116,
+      "low": 0.9408,
+      "high": 1.0824
     },
     {
       "date": "2024-05-15",
-      "actual": 1212000000,
-      "predicted": 1200000000,
-      "low": 1116000000,
-      "high": 1284000000
+      "actual": 1.0661,
+      "predicted": 1.0556,
+      "low": 0.9817,
+      "high": 1.1294
     }
   ],
   "composition": [
@@ -211,12 +209,10 @@
     "change_pct": -0.03,
     "change_low": -0.05,
     "change_high": -0.01,
-    "change_won": -15000000,
     "verdict": "줄었다",
     "combined_pct": 0.01,
     "combined_low": -0.02,
-    "combined_high": 0.04,
-    "combined_won": 135000000
+    "combined_high": 0.04
   },
   "overlaps": [
     {
