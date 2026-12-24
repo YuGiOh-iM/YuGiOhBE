@@ -222,7 +222,7 @@
     "model_version": "sample-0",
     "count": 20,
     "positive_count": 9,
-    "mixed_count": 4,
+    "tie_count": 4,
     "negative_count": 5,
     "no_opinion_count": 2,
     "verdict": "엇갈림",
@@ -258,7 +258,7 @@
         "count": 6
       },
       {
-        "area": "혼잡",
+        "area": "혼잡·안전",
         "sentiment": "아쉬웠던 점",
         "keyword": "사람 많음·긴 줄",
         "count": 5
@@ -266,7 +266,7 @@
       {
         "area": "시설·위생",
         "sentiment": "아쉬웠던 점",
-        "keyword": "앉을 곳·그늘 부족",
+        "keyword": "앉을 곳·그늘·화장실 부족",
         "count": 3
       },
       {

@@ -16,7 +16,7 @@ from scripts.load_results import current, load, main, read_folder
 
 SAMPLE = Path(__file__).parent.parent / "sample"
 AUTUMN = "수원-예시가을축제-2025"
-KEYWORD = {"area": "혼잡", "sentiment": "아쉬웠던 점", "keyword": "사람 많음·긴 줄", "count": 5}
+KEYWORD = {"area": "혼잡·안전", "sentiment": "아쉬웠던 점", "keyword": "사람 많음·긴 줄", "count": 5}
 
 
 def new_engine():
@@ -143,7 +143,7 @@ def test_results_without_reviews_still_load(empty_client, engine, tmp_path):
     [
         ({"count": 21}, "합"),
         ({"verdict": None}, "verdict"),
-        ({"count": 9, "positive_count": 0, "mixed_count": 2}, "10건보다 적으면"),
+        ({"count": 9, "positive_count": 0, "tie_count": 2}, "10건보다 적으면"),
         ({"keywords": [KEYWORD | {"count": 21}]}, "전체 후기 수"),
         ({"keywords": [KEYWORD, KEYWORD]}, "두 번"),
         ({"keywords": [KEYWORD | {"url": "https://example.com"}]}, "url"),

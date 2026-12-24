@@ -50,7 +50,7 @@ class ReviewSentiment(StrEnum):
 
 class ReviewArea(StrEnum):
     traffic = "교통·주차"
-    crowd = "혼잡"
+    crowd = "혼잡·안전"
     operation = "운영·안내"
     food = "먹거리·물가"
     facility = "시설·위생"
@@ -155,15 +155,18 @@ class Reviews(Schema):
     model_version: str = Field(description="후기 모델 버전. 매출 모델과 다르다")
     count: int = Field(ge=1, description="직접 다녀온 후기의 글 수")
     positive_count: int = Field(ge=0, description="긍정이 많은 글")
-    mixed_count: int = Field(ge=0, description="반반인 글")
+    tie_count: int = Field(ge=0, description="긍정과 부정 키워드 수가 같은 글")
     negative_count: int = Field(ge=0, description="부정이 많은 글")
     no_opinion_count: int = Field(ge=0, description="평가가 없는 글")
-    verdict: ReviewVerdict | None = Field(description=f"후기가 {MIN_REVIEWS}건보다 적으면 null")
+    verdict: ReviewVerdict | None = Field(
+        description="AI가 보낸 판정 그대로. 글 수 네 개만으로 다시 계산하지 않는다. "
+        f"후기가 {MIN_REVIEWS}건보다 적으면 null"
+    )
     keywords: list[ReviewKeyword] = Field(description=f"후기가 {MIN_REVIEWS}건보다 적으면 빈 목록")
 
     @model_validator(mode="after")
     def check_counts(self):
-        parts = self.positive_count + self.mixed_count + self.negative_count + self.no_opinion_count
+        parts = self.positive_count + self.tie_count + self.negative_count + self.no_opinion_count
         if parts != self.count:
             raise ValueError(f"글 수 네 개의 합({parts})이 count({self.count})와 다릅니다")
         if self.count < MIN_REVIEWS and (self.verdict is not None or self.keywords):

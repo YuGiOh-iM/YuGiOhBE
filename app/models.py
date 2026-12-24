@@ -108,7 +108,7 @@ class Reviews(Base):
     model_version: Mapped[str]
     count: Mapped[int]
     positive_count: Mapped[int]
-    mixed_count: Mapped[int]
+    tie_count: Mapped[int]
     negative_count: Mapped[int]
     no_opinion_count: Mapped[int]
     verdict: Mapped[str | None]
