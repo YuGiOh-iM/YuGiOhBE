@@ -217,5 +217,64 @@
       "note": "예시로 넣은 겹침입니다.",
       "source_url": null
     }
-  ]
+  ],
+  "reviews": {
+    "model_version": "sample-0",
+    "count": 20,
+    "positive_count": 9,
+    "mixed_count": 4,
+    "negative_count": 5,
+    "no_opinion_count": 2,
+    "verdict": "엇갈림",
+    "keywords": [
+      {
+        "area": "콘텐츠·만족",
+        "sentiment": "좋았던 점",
+        "keyword": "체험이 다양하고 재미있음",
+        "count": 8
+      },
+      {
+        "area": "콘텐츠·만족",
+        "sentiment": "좋았던 점",
+        "keyword": "공연·퍼레이드가 볼만함",
+        "count": 6
+      },
+      {
+        "area": "먹거리·물가",
+        "sentiment": "좋았던 점",
+        "keyword": "먹거리가 맛있고 다양함",
+        "count": 5
+      },
+      {
+        "area": "운영·안내",
+        "sentiment": "좋았던 점",
+        "keyword": "안내·직원이 친절함",
+        "count": 2
+      },
+      {
+        "area": "교통·주차",
+        "sentiment": "아쉬웠던 점",
+        "keyword": "주차가 어려움",
+        "count": 6
+      },
+      {
+        "area": "혼잡",
+        "sentiment": "아쉬웠던 점",
+        "keyword": "사람 많음·긴 줄",
+        "count": 5
+      },
+      {
+        "area": "시설·위생",
+        "sentiment": "아쉬웠던 점",
+        "keyword": "앉을 곳·그늘 부족",
+        "count": 3
+      },
+      {
+        "area": "날씨",
+        "sentiment": "아쉬웠던 점",
+        "keyword": "비로 차질",
+        "count": 1
+      }
+    ]
+  }
 }

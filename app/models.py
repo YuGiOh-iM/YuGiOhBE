@@ -37,6 +37,7 @@ class Festival(Base):
     composition: Mapped[list["Composition"]] = relationship(order_by="Composition.id")
     nearby: Mapped["Nearby | None"] = relationship()
     overlaps: Mapped[list["Overlap"]] = relationship(order_by="Overlap.id")
+    reviews: Mapped["Reviews | None"] = relationship()
 
 
 class Result(Base):
@@ -98,6 +99,20 @@ class Overlap(Base):
     end: Mapped[dt.date | None]
     note: Mapped[str]
     source_url: Mapped[str | None]
+
+
+class Reviews(Base):
+    __tablename__ = "reviews"
+
+    event_id: Mapped[str] = mapped_column(ForeignKey("festival.event_id"), primary_key=True)
+    model_version: Mapped[str]
+    count: Mapped[int]
+    positive_count: Mapped[int]
+    mixed_count: Mapped[int]
+    negative_count: Mapped[int]
+    no_opinion_count: Mapped[int]
+    verdict: Mapped[str | None]
+    keywords: Mapped[list[dict]] = mapped_column(JSON)
 
 
 class Summary(Base):

@@ -12,10 +12,11 @@ from sqlalchemy.pool import StaticPool
 from app.db import get_session, make_engine
 from app.main import app
 from app.models import Base
-from scripts.load_results import current, load, main
+from scripts.load_results import current, load, main, read_folder
 
 SAMPLE = Path(__file__).parent.parent / "sample"
 AUTUMN = "수원-예시가을축제-2025"
+KEYWORD = {"area": "혼잡", "sentiment": "아쉬웠던 점", "keyword": "사람 많음·긴 줄", "count": 5}
 
 
 def new_engine():
@@ -107,6 +108,56 @@ def test_detail(client):
     for event_id in ("화성-예시바다축제-2023", "용인-예시새축제-2025"):
         assert client.get(f"/api/festivals/{event_id}").json()["nearby"] is None
     assert client.get("/api/festivals/없는축제").status_code == 404
+
+
+def test_reviews(client):
+    reviews = lambda event_id: client.get(f"/api/festivals/{event_id}").json()["reviews"]  # noqa: E731
+    full = reviews(AUTUMN)
+    assert (full["count"], full["verdict"]) == (20, "엇갈림")
+    assert full["keywords"][0] == {
+        "area": "콘텐츠·만족",
+        "sentiment": "좋았던 점",
+        "keyword": "체험이 다양하고 재미있음",
+        "count": 8,
+    }
+    few = reviews("안산-예시음식축제-2024")
+    assert (few["count"], few["verdict"], few["keywords"]) == (6, None, [])
+    # 모은 후기가 없는 축제와 분석 전 축제는 null
+    assert reviews("화성-예시바다축제-2023") is None
+    assert reviews("용인-예시새축제-2025") is None
+
+
+def test_results_without_reviews_still_load(empty_client, engine, tmp_path):
+    folder = tmp_path / "results"
+    shutil.copytree(SAMPLE, folder)
+    path = folder / f"festival_{AUTUMN}.json"
+    body = json.loads(path.read_text("utf-8"))
+    del body["reviews"]
+    path.write_text(json.dumps(body), "utf-8")
+    load(folder, engine)
+    assert empty_client.get(f"/api/festivals/{AUTUMN}").json()["reviews"] is None
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"count": 21}, "합"),
+        ({"verdict": None}, "verdict"),
+        ({"count": 9, "positive_count": 0, "mixed_count": 2}, "10건보다 적으면"),
+        ({"keywords": [KEYWORD | {"count": 21}]}, "전체 후기 수"),
+        ({"keywords": [KEYWORD, KEYWORD]}, "두 번"),
+        ({"keywords": [KEYWORD | {"url": "https://example.com"}]}, "url"),
+    ],
+)
+def test_bad_reviews_are_rejected(tmp_path, change, message):
+    folder = tmp_path / "results"
+    shutil.copytree(SAMPLE, folder)
+    path = folder / f"festival_{AUTUMN}.json"
+    body = json.loads(path.read_text("utf-8"))
+    body["reviews"] |= change
+    path.write_text(json.dumps(body), "utf-8")
+    with pytest.raises(ValueError, match=message):
+        read_folder(folder)
 
 
 def test_similar(client):

@@ -4,9 +4,11 @@ import datetime as dt
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ALL_CATEGORIES = "전체"
+# 후기가 이보다 적으면 한두 사람의 의견일 수 있어 판정과 키워드를 넣지 않는다.
+MIN_REVIEWS = 10
 
 
 class Status(StrEnum):
@@ -33,6 +35,27 @@ class NearbyVerdict(StrEnum):
     up = "늘었다"
     down = "줄었다"
     unclear = "구분 안 됨"
+
+
+class ReviewVerdict(StrEnum):
+    good = "긍정 우세"
+    mixed = "엇갈림"
+    bad = "부정 우세"
+
+
+class ReviewSentiment(StrEnum):
+    good = "좋았던 점"
+    bad = "아쉬웠던 점"
+
+
+class ReviewArea(StrEnum):
+    traffic = "교통·주차"
+    crowd = "혼잡"
+    operation = "운영·안내"
+    food = "먹거리·물가"
+    facility = "시설·위생"
+    content = "콘텐츠·만족"
+    weather = "날씨"
 
 
 class Length(StrEnum):
@@ -117,6 +140,41 @@ class OverlapItem(Schema):
     end: dt.date | None = None
     note: str
     source_url: str | None = None
+
+
+class ReviewKeyword(Schema):
+    area: ReviewArea
+    sentiment: ReviewSentiment
+    keyword: str = Field(examples=["주차가 어려움"])
+    count: int = Field(ge=1, description="그 말이 나온 글 수. 글 하나는 키워드마다 한 번만 센다")
+
+
+class Reviews(Schema):
+    """직접 다녀온 후기를 집계한 숫자. 후기 원문, 글 주소, 작성자는 받지 않는다."""
+
+    model_version: str = Field(description="후기 모델 버전. 매출 모델과 다르다")
+    count: int = Field(ge=1, description="직접 다녀온 후기의 글 수")
+    positive_count: int = Field(ge=0, description="긍정이 많은 글")
+    mixed_count: int = Field(ge=0, description="반반인 글")
+    negative_count: int = Field(ge=0, description="부정이 많은 글")
+    no_opinion_count: int = Field(ge=0, description="평가가 없는 글")
+    verdict: ReviewVerdict | None = Field(description=f"후기가 {MIN_REVIEWS}건보다 적으면 null")
+    keywords: list[ReviewKeyword] = Field(description=f"후기가 {MIN_REVIEWS}건보다 적으면 빈 목록")
+
+    @model_validator(mode="after")
+    def check_counts(self):
+        parts = self.positive_count + self.mixed_count + self.negative_count + self.no_opinion_count
+        if parts != self.count:
+            raise ValueError(f"글 수 네 개의 합({parts})이 count({self.count})와 다릅니다")
+        if self.count < MIN_REVIEWS and (self.verdict is not None or self.keywords):
+            raise ValueError(f"후기가 {MIN_REVIEWS}건보다 적으면 verdict와 keywords를 비워야 합니다")
+        if self.count >= MIN_REVIEWS and self.verdict is None:
+            raise ValueError(f"후기가 {MIN_REVIEWS}건 이상이면 verdict가 있어야 합니다")
+        if any(k.count > self.count for k in self.keywords):
+            raise ValueError("키워드의 글 수가 전체 후기 수보다 많습니다")
+        if len({(k.sentiment, k.keyword) for k in self.keywords}) != len(self.keywords):
+            raise ValueError("같은 키워드가 두 번 있습니다")
+        return self
 
 
 class TypeEffect(Schema):
@@ -206,6 +264,7 @@ class FestivalDetailBody(Schema):
     composition: list[CompositionItem]
     nearby: Nearby | None = Field(description="인접 동 합계. 계산하지 못한 축제는 null")
     overlaps: list[OverlapItem]
+    reviews: Reviews | None = Field(default=None, description="다녀온 후기 집계. 모은 후기가 없으면 null")
 
 
 class FestivalDetailResponse(Meta, FestivalDetailBody):
