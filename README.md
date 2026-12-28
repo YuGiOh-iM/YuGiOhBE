@@ -7,7 +7,7 @@ iM Digital Banker Academy 유희왕 팀 프로젝트이며 기간은 2026-12-21 
 
 **배포 주소**: https://yugiohbe.vercel.app/docs (Swagger) · 화면은 https://yugiohfe.vercel.app
 
-> 상태 (2026-12-24): 실제 분석 결과 96건(모델 `ridge-5adf315f-2026-12-23`)이 배포 DB에 들어 있고, API 4개가 화면에 보내고 있습니다. 저장소의 `sample/`은 지어낸 예시입니다.
+> 상태 (2026-12-28): 실제 분석 결과 96건(모델 `adaptive-cbbf2962-2026-12-28`)이 배포 DB에 들어 있고, API 4개가 화면에 보내고 있습니다. 저장소의 `sample/`은 지어낸 예시입니다.
 
 ## 실행
 
