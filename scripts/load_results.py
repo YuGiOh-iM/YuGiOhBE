@@ -98,6 +98,9 @@ def load(folder: Path, engine: Engine) -> int:
                     festival.composition = [m.Composition(**x.model_dump()) for x in detail.composition]
                     festival.nearby = m.Nearby(**detail.nearby.model_dump()) if detail.nearby else None
                     festival.overlaps = [m.Overlap(**x.model_dump()) for x in detail.overlaps]
+                    festival.reviews = (
+                        m.Reviews(**detail.reviews.model_dump(mode="json")) if detail.reviews else None
+                    )
                 session.add(festival)
             session.flush()
     return len(festivals)

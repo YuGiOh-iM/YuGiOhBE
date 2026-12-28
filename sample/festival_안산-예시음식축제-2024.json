@@ -222,5 +222,15 @@
       "note": "예시로 넣은 겹침입니다.",
       "source_url": null
     }
-  ]
+  ],
+  "reviews": {
+    "model_version": "sample-0",
+    "count": 6,
+    "positive_count": 3,
+    "tie_count": 1,
+    "negative_count": 1,
+    "no_opinion_count": 1,
+    "verdict": null,
+    "keywords": []
+  }
 }
