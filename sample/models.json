@@ -9,13 +9,13 @@
     {
       "key": "chronos",
       "name": "Chronos-2",
-      "description": "공개된 시계열 AI 모델입니다. 우리 자료로 따로 배우지 않고, 축제 전 1년의 매출만 보고 예측합니다.",
+      "description": "공개된 시계열 AI 모델입니다. 우리 자료로 따로 배우지 않고, 축제 전 1년의 매출과 다른 시 동네의 매출을 보고 예측합니다.",
       "is_official": false
     },
     {
       "key": "ridge",
       "name": "처음 쓰던 모델",
-      "description": "축제 전 1년의 매출로 배운 모델입니다.",
+      "description": "축제 전 1년의 매출과 다른 시 동네의 매출로 배운 모델입니다.",
       "is_official": false
     }
   ],
