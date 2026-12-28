@@ -283,6 +283,82 @@ class SimilarResponse(Meta):
     items: list[FestivalItem]
 
 
+# ---- 모델 비교 ----
+
+
+class ModelInfo(Schema):
+    key: str = Field(examples=["team"])
+    name: str = Field(examples=["우리 팀 모델"])
+    description: str = Field(description="어떤 모델이고 무엇을 배웠는지 한두 문장")
+    is_official: bool = Field(description="사이트의 매출 효과를 계산한 모델이면 true")
+
+
+class ModelScore(Schema):
+    """축제가 없던 동네의 매출을 예측했을 때 실제와 달랐던 정도. 실제 축제의 효과가 아니다."""
+
+    model: str = Field(description="ModelInfo의 key")
+    low: float = Field(
+        gt=-1, description="실제 매출이 예측보다 많거나 적었던 90% 범위의 아래쪽. -0.1 = 10% 적음"
+    )
+    high: float = Field(description="90% 범위의 위쪽")
+    width: float = Field(ge=0, description="로그로 잰 90% 오차 폭. 좁을수록 정확하다")
+    daily_error: float = Field(ge=0, description="하루 매출이 빗나간 비율(WAPE). 0.06 = 6%")
+
+    @model_validator(mode="after")
+    def check_range(self):
+        if self.low > self.high:
+            raise ValueError("low가 high보다 큽니다")
+        return self
+
+
+class ModelEventBody(Schema):
+    event_id: str
+    test_count: int = Field(ge=1, description="같은 날짜에 축제가 없던 동네의 수")
+    scores: list[ModelScore] = Field(description="models와 같은 순서")
+
+
+class ModelComparisonBody(Schema):
+    """models.json의 내용. 없어도 나머지 결과는 넣을 수 있다."""
+
+    models: list[ModelInfo] = Field(min_length=2)
+    events: list[ModelEventBody] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_models(self):
+        keys = [m.key for m in self.models]
+        if len(set(keys)) != len(keys):
+            raise ValueError("models에 같은 key가 두 번 있습니다")
+        if sum(m.is_official for m in self.models) != 1:
+            raise ValueError("is_official인 모델은 하나여야 합니다")
+        if len({e.event_id for e in self.events}) != len(self.events):
+            raise ValueError("events에 같은 event_id가 두 번 있습니다")
+        for event in self.events:
+            if [x.model for x in event.scores] != keys:
+                raise ValueError(f"모델의 종류나 순서가 다릅니다: {event.event_id}")
+        return self
+
+
+class ModelAverage(ModelInfo):
+    low: float = Field(description="회차별 90% 범위 아래쪽의 평균")
+    high: float = Field(description="회차별 90% 범위 위쪽의 평균")
+    width: float = Field(description="회차별 오차 폭의 평균")
+    daily_error: float = Field(description="회차별 하루 오차의 평균")
+    best_count: int = Field(description="비교한 모델 가운데 오차 폭이 가장 좁은 회차 수")
+
+
+class ModelEvent(ModelEventBody):
+    name: str
+    city: str
+    year: int
+    start: dt.date
+
+
+class ModelComparisonResponse(Schema):
+    test_count: int = Field(description="시험한 동네의 수. 회차마다 센 것을 더한 값")
+    models: list[ModelAverage]
+    events: list[ModelEvent] = Field(description="최근 축제부터")
+
+
 class ErrorResponse(BaseModel):
     detail: str
 

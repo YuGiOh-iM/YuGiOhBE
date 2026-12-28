@@ -7,7 +7,7 @@ iM Digital Banker Academy 유희왕 팀 프로젝트이며 기간은 2026-12-21 
 
 **배포 주소**: https://yugiohbe.vercel.app/docs (Swagger) · 화면은 https://yugiohfe.vercel.app
 
-> 상태 (2026-12-28): 실제 분석 결과 96건(모델 `adaptive-cbbf2962-2026-12-28`)이 배포 DB에 들어 있고, API 4개가 화면에 보내고 있습니다. 저장소의 `sample/`은 지어낸 예시입니다.
+> 상태 (2026-12-28): 실제 분석 결과 96건(모델 `adaptive-cbbf2962-2026-12-28`)이 배포 DB에 들어 있고, API 4개(A-01~A-04)가 화면에 보내고 있습니다. 저장소의 `sample/`은 지어낸 예시입니다.
 
 ## 실행
 
@@ -60,6 +60,7 @@ uv run uvicorn app.main:app --reload
 | A-02 | `/api/festivals` | 축제 목록과 지도 좌표, 순증률, 구간, 판정. 시 · 연도 · 업종 · 유형 · 상태 필터 |
 | A-03 | `/api/festivals/{event_id}` | 일별 실제 · 예측 매출, 업종별 결과, 구성 변화, 인접 동 합계의 변화와 판정, 겹친 일, 다녀온 후기 집계 |
 | A-04 | `/api/similar-festivals` | 조건이 비슷한 지난 축제 |
+| A-05 | `/api/model-comparison` | 축제가 없던 동네로 잰 모델별 예측 오차 |
 
 필드 설명은 Swagger와 노션 [API 명세](https://app.notion.com/p/43d248efae2081a39a7fdcc397156844)에 있습니다. 응답에는 모델 버전과 데이터 기준 기간을 함께 담습니다.
 
@@ -71,6 +72,7 @@ uv run uvicorn app.main:app --reload
 - `festivals.json`
 - `festival_<event_id>.json`
 - `festival_types.json`
+- `models.json` (모델 비교. 없어도 나머지는 적재됨)
 
 형식의 예는 `sample/`에 있습니다. 필드 이름이 다르면 적재할 때 오류로 알려 줍니다.
 
