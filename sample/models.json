@@ -1,0 +1,105 @@
+{
+  "models": [
+    {
+      "key": "team",
+      "name": "우리 팀 모델",
+      "description": "축제 앞뒤 1년의 매출과 다른 시 동네의 매출로 배운 모델입니다. 사이트의 매출 효과는 이 모델로 계산했습니다.",
+      "is_official": true
+    },
+    {
+      "key": "chronos",
+      "name": "Chronos-2",
+      "description": "공개된 시계열 AI 모델입니다. 우리 자료로 따로 배우지 않고, 축제 전 1년의 매출만 보고 예측합니다.",
+      "is_official": false
+    },
+    {
+      "key": "ridge",
+      "name": "처음 쓰던 모델",
+      "description": "축제 전 1년의 매출로 배운 모델입니다.",
+      "is_official": false
+    }
+  ],
+  "events": [
+    {
+      "event_id": "수원-예시가을축제-2025",
+      "test_count": 120,
+      "scores": [
+        {
+          "model": "team",
+          "low": -0.08,
+          "high": 0.09,
+          "width": 0.1696,
+          "daily_error": 0.05
+        },
+        {
+          "model": "chronos",
+          "low": -0.09,
+          "high": 0.1,
+          "width": 0.1896,
+          "daily_error": 0.06
+        },
+        {
+          "model": "ridge",
+          "low": -0.11,
+          "high": 0.12,
+          "width": 0.2299,
+          "daily_error": 0.07
+        }
+      ]
+    },
+    {
+      "event_id": "안산-예시음식축제-2024",
+      "test_count": 110,
+      "scores": [
+        {
+          "model": "team",
+          "low": -0.1,
+          "high": 0.11,
+          "width": 0.2097,
+          "daily_error": 0.06
+        },
+        {
+          "model": "chronos",
+          "low": -0.08,
+          "high": 0.1,
+          "width": 0.1787,
+          "daily_error": 0.06
+        },
+        {
+          "model": "ridge",
+          "low": -0.12,
+          "high": 0.13,
+          "width": 0.2501,
+          "daily_error": 0.08
+        }
+      ]
+    },
+    {
+      "event_id": "화성-예시바다축제-2023",
+      "test_count": 100,
+      "scores": [
+        {
+          "model": "team",
+          "low": -0.09,
+          "high": 0.1,
+          "width": 0.1896,
+          "daily_error": 0.05
+        },
+        {
+          "model": "chronos",
+          "low": -0.12,
+          "high": 0.13,
+          "width": 0.2501,
+          "daily_error": 0.08
+        },
+        {
+          "model": "ridge",
+          "low": -0.11,
+          "high": 0.13,
+          "width": 0.2388,
+          "daily_error": 0.07
+        }
+      ]
+    }
+  ]
+}

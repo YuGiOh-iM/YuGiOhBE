@@ -5,6 +5,7 @@
     uv run --env-file .env python -m scripts.load_results data         # 배포 DB
 
 폴더 안의 summary.json, festivals.json, festival_types.json, festival_<event_id>.json을 읽는다.
+models.json(모델 비교)은 있을 때만 읽는다.
 기존 결과는 모두 지우고 새로 넣는다. 형식이 틀리면 DB를 건드리기 전에 멈춘다.
 배포 DB에 넣을 때는 지금 든 결과를 보여 주고 한 번 묻는다. --yes를 붙이면 묻지 않는다.
 """
@@ -41,6 +42,16 @@ def read(path: Path, kind: Any):
         raise ValueError("\n".join([f"{path.name}의 형식이 다릅니다.", *lines])) from None
     except ValueError as error:
         raise ValueError(f"{path.name}을 읽지 못했습니다: {error}") from None
+
+
+def read_models(folder: Path, festivals: list[s.FestivalInfo]) -> s.ModelComparisonBody | None:
+    path = folder / "models.json"
+    if not path.exists():
+        return None
+    models = read(path, s.ModelComparisonBody)
+    if lost := {e.event_id for e in models.events} - {f.event_id for f in festivals}:
+        raise ValueError(f"models.json의 축제가 목록에 없습니다: {', '.join(sorted(lost))}")
+    return models
 
 
 def read_folder(folder: Path) -> tuple[s.SummaryResponse, list[s.FestivalInfo], list[s.DetailFile]]:
@@ -84,6 +95,7 @@ def check(summary: s.SummaryBody, festivals: list[s.FestivalInfo], details: list
 
 def load(folder: Path, engine: Engine) -> int:
     summary, festivals, details = read_folder(folder)
+    comparison = read_models(folder, festivals)
     by_id = {d.event_id: d for d in details}
     with engine.begin() as connection:
         m.Base.metadata.drop_all(connection)
@@ -102,6 +114,8 @@ def load(folder: Path, engine: Engine) -> int:
                         m.Reviews(**detail.reviews.model_dump(mode="json")) if detail.reviews else None
                     )
                 session.add(festival)
+            if comparison:
+                session.add(m.ModelComparison(body=comparison.model_dump(mode="json")))
             session.flush()
     return len(festivals)
 
@@ -126,11 +140,13 @@ def main(argv: list[str] | None = None) -> None:
 
     try:
         summary, festivals, _ = read_folder(args.folder)
+        comparison = read_models(args.folder, festivals)
     except ValueError as error:
         raise SystemExit(f"{error}\n\nDB는 바꾸지 않았습니다.") from None
     counts = Counter(f.status.value if f.status else "분석 전" for f in festivals)
     print(f"새 결과: {summary.model_version}, 축제 {len(festivals)}건")
     print("  " + ", ".join(f"{name} {count}" for name, count in counts.most_common()))
+    print(f"  모델 비교 {len(comparison.events)}건" if comparison else "  모델 비교 없음")
     if args.check:
         print("파일에 문제가 없습니다. DB에는 넣지 않았습니다.")
         return

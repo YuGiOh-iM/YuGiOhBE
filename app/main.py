@@ -20,6 +20,7 @@ app = FastAPI(
         {"name": "요약", "description": "첫 화면"},
         {"name": "축제", "description": "축제 고르기, 예산 검토서, 축제 돌아보기"},
         {"name": "새 축제 계획", "description": "조건이 비슷한 지난 축제 찾기"},
+        {"name": "모델 비교", "description": "예측이 얼마나 맞는지"},
     ],
 )
 # 로그인이 없고 조회만 하는 공개 API라 모든 주소에서 부를 수 있게 둔다.

@@ -1,15 +1,16 @@
-"""조회 API 4개. 값은 AI가 미리 계산한 것이고, 여기서는 고르고 묶기만 한다."""
+"""조회 API 5개. 값은 AI가 미리 계산한 것이고, 여기서는 고르고 묶기만 한다."""
 
-from statistics import median
+from statistics import fmean, median
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy import extract, or_, select
+from sqlalchemy.exc import OperationalError, ProgrammingError
 from sqlalchemy.orm import Session, selectinload
 
 from app import schemas as s
 from app.db import get_session
-from app.models import Festival, Result, Summary
+from app.models import Festival, ModelComparison, Result, Summary
 
 SessionDep = Annotated[Session, Depends(get_session)]
 
@@ -162,4 +163,44 @@ def find_similar(
         lift_min=min(lifts, default=None),
         lift_max=max(lifts, default=None),
         items=items,
+    )
+
+
+@router.get("/model-comparison", tags=["모델 비교"], summary="A-05 모델 비교")
+def compare_models(session: SessionDep) -> s.ModelComparisonResponse:
+    """축제가 없던 동네의 매출을 여러 모델로 예측하고, 실제 매출과 얼마나 달랐는지 비교한 값입니다.
+
+    모델 비교 결과를 넣지 않았으면 503입니다.
+    """
+    try:
+        body = session.scalar(select(ModelComparison.body))
+    except (OperationalError, ProgrammingError):  # 이 표가 생기기 전에 적재한 DB
+        body = None
+    if body is None:
+        raise HTTPException(503, "모델 비교 결과가 아직 적재되지 않았습니다.")
+    data = s.ModelComparisonBody.model_validate(body)
+    narrowest = [min(event.scores, key=lambda x: x.width).model for event in data.events]
+    models = [
+        s.ModelAverage(
+            **model.model_dump(),
+            **{
+                field: fmean(getattr(event.scores[i], field) for event in data.events)
+                for field in ("low", "high", "width", "daily_error")
+            },
+            best_count=narrowest.count(model.key),
+        )
+        for i, model in enumerate(data.models)
+    ]
+    by_id = {event.event_id: event for event in data.events}
+    festivals = session.scalars(
+        select(Festival)
+        .where(Festival.event_id.in_(by_id))
+        .order_by(Festival.start.desc(), Festival.event_id)
+    )
+    events = [
+        s.ModelEvent(**by_id[f.event_id].model_dump(), name=f.name, city=f.city, year=f.year, start=f.start)
+        for f in festivals
+    ]
+    return s.ModelComparisonResponse(
+        test_count=sum(event.test_count for event in data.events), models=models, events=events
     )

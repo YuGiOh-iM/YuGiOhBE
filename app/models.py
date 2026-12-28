@@ -120,3 +120,10 @@ class Summary(Base):
 
     model_version: Mapped[str] = mapped_column(primary_key=True)
     body: Mapped[dict] = mapped_column(JSON)
+
+
+class ModelComparison(Base):
+    __tablename__ = "model_comparison"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    body: Mapped[dict] = mapped_column(JSON)

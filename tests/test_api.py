@@ -11,7 +11,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import get_session, make_engine
 from app.main import app
-from app.models import Base
+from app.models import Base, ModelComparison
 from scripts.load_results import current, load, main, read_folder
 
 SAMPLE = Path(__file__).parent.parent / "sample"
@@ -246,6 +246,51 @@ def test_current(engine):
     assert current(engine) == "sample-0, 축제 6건"
 
 
+def test_model_comparison(client):
+    body = client.get("/api/model-comparison").json()
+    assert body["test_count"] == 330
+    team, chronos, _ = body["models"]
+    assert team["is_official"] and team["best_count"] == 2 and chronos["best_count"] == 1
+    assert team["daily_error"] == pytest.approx(0.16 / 3)
+    assert [e["year"] for e in body["events"]] == [2025, 2024, 2023]
+    assert body["events"][0]["name"] == "예시가을축제"
+
+
+def test_model_comparison_is_optional(empty_client, engine, tmp_path):
+    folder = tmp_path / "results"
+    shutil.copytree(SAMPLE, folder)
+    (folder / "models.json").unlink()
+    load(folder, engine)
+    assert empty_client.get("/api/summary").status_code == 200
+    assert empty_client.get("/api/model-comparison").status_code == 503
+
+
+def test_model_comparison_without_table_is_503(client, engine):
+    """이 표가 생기기 전에 적재한 배포 DB에서도 나머지 화면은 그대로 열린다."""
+    ModelComparison.__table__.drop(engine)
+    assert client.get("/api/model-comparison").status_code == 503
+    assert client.get("/api/festivals").status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda d: d["events"][0].update(event_id="없는-축제-2025"), "목록에 없습니다"),
+        (lambda d: d["events"][0]["scores"].reverse(), "순서가 다릅니다"),
+        (lambda d: d["models"][1].update(is_official=True), "하나여야"),
+    ],
+)
+def test_bad_models_are_rejected(client, engine, tmp_path, change, message):
+    folder = tmp_path / "results"
+    shutil.copytree(SAMPLE, folder)
+    data = json.loads((folder / "models.json").read_text(encoding="utf-8"))
+    change(data)
+    (folder / "models.json").write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        load(folder, engine)
+    assert client.get("/api/model-comparison").json()["test_count"] == 330
+
+
 def test_swagger(client):
     assert client.get("/docs").status_code == 200
     paths = client.get("/openapi.json").json()["paths"]
@@ -254,4 +299,5 @@ def test_swagger(client):
         "/api/festivals",
         "/api/festivals/{event_id}",
         "/api/similar-festivals",
+        "/api/model-comparison",
     }
