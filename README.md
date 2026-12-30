@@ -7,7 +7,7 @@ iM Digital Banker Academy 유희왕 팀 프로젝트이며 기간은 2026-12-21 
 
 **배포 주소**: https://yugiohbe.vercel.app/docs (Swagger) · 화면은 https://yugiohfe.vercel.app
 
-> 상태 (2026-12-28): 실제 분석 결과 96건(모델 `adaptive-cbbf2962-2026-12-28`)이 배포 DB에 들어 있고, API 4개(A-01~A-04)가 화면에 보내고 있습니다. 저장소의 `sample/`은 지어낸 예시입니다.
+> 상태 (2026-12-30): 실제 분석 결과 96건(모델 `adaptive-cbbf2962-2026-12-28`, 분석 대상 80건 + 장기 16건)이 배포 DB에 들어 있고, API 5개(A-01~A-05)가 화면에 보내고 있습니다. 음식업 결과, 후기 집계, 모델 비교 점수도 들어 있습니다. 저장소의 `sample/`은 지어낸 예시입니다.
 
 ## 실행
 
@@ -27,7 +27,7 @@ uv run uvicorn app.main:app --reload
 
 | 위치 | 하는 일 |
 |---|---|
-| `app/api.py` | API 4개 |
+| `app/api.py` | API 5개 |
 | `app/schemas.py` | 응답과 결과 JSON의 형식. Swagger가 여기서 만들어진다 |
 | `app/models.py` | DB 표 |
 | `scripts/load_results.py` | 결과 JSON을 검사하고 DB에 넣기 |
@@ -52,7 +52,7 @@ uv run uvicorn app.main:app --reload
 
 도중에 실패하면 기존 결과가 그대로 남습니다. 결과 형식을 바꾼 PR은 병합한 뒤 바로 다시 넣어야 API가 오류를 내지 않습니다.
 
-## 제공할 API
+## 제공하는 API
 
 | ID | 주소 | 내용 |
 |---|---|---|
@@ -84,7 +84,7 @@ uv run uvicorn app.main:app --reload
 - 예산이 확인되지 않으면 `null`입니다. 0으로 바꾸지 않습니다.
 - 판정 상태는 `공개` · `효과 불분명` · `검증 부족` · `장기` 네 가지입니다.
 - 후기 `reviews`는 집계한 글 수만 받습니다. 원문, 글 주소, 작성자는 넣지 않습니다. 후기가 10건보다 적으면 `verdict`는 `null`, `keywords`는 빈 목록이고, 모은 후기가 없으면 `reviews`가 `null`입니다. 매출 효과 계산에는 쓰지 않습니다.
-- 자세한 필드와 필수값은 AI · FE와 통합할 때 확정합니다.
+- 자세한 필드와 필수값은 `app/schemas.py`에 있습니다. 바꿀 때는 `sample/`과 노션 API 명세를 함께 고치고 FE에 알립니다.
 
 ## 작업 방식
 
